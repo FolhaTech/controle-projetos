@@ -1,4 +1,4 @@
-/* Lógica da tela (cálculo de ROI, painel, lista, editor). Dados vêm de window.claude.use('db'), implementado sobre o Supabase em lib/db-shim.ts */
+/* Lógica da tela (cálculo de ROI, painel, lista, editor). Dados vêm de window.claude.use('db'), implementado sobre a API MySQL em lib/db-shim.ts */
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
 {
 const STATUS=['Ideia','Em análise','Aprovado','Em desenvolvimento','Homologação','Em produção','Concluído','Suspenso','Cancelado'];

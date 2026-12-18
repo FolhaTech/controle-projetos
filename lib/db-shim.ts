@@ -1,10 +1,17 @@
-import { supabase } from './supabase';
-
 /**
- * Implementa, sobre o Supabase, a mesma interface de banco que o app original
- * usava (collection/doc/onSnapshot/set/delete), para manter toda a lógica da tela.
+ * Implementa, sobre a API do app (MySQL), a mesma interface de banco que a tela
+ * original usava (collection/doc/onSnapshot/set/delete), mantendo toda a lógica.
+ * Atualização "em tempo real" por consulta periódica (polling).
  */
 const TABLES: Record<string, string> = { projetos: 'projetos', config: 'config' };
+const POLL_MS = 4000;
+
+async function api(path: string, init?: RequestInit) {
+  const r = await fetch('/api/data/' + path, { credentials: 'same-origin', cache: 'no-store', ...init });
+  if (r.status === 401) { location.reload(); throw Object.assign(new Error('sessão expirada'), { code: 'unauthenticated' }); }
+  if (!r.ok) throw Object.assign(new Error('erro ' + r.status), { code: r.status === 403 ? 'invalid_argument' : 'error' });
+  return r.json();
+}
 
 function snapshotOf(rows: { id: string; data: any }[]) {
   return {
@@ -13,36 +20,42 @@ function snapshotOf(rows: { id: string; data: any }[]) {
   };
 }
 
-function wrapErr(error: any) {
-  const code = error?.code === '42501' ? 'invalid_argument' : 'error';
-  return Object.assign(new Error(error?.message || 'erro'), { code });
+// Consulta agora e a cada POLL_MS; só avisa a tela quando algo mudou.
+const refreshers = new Set<() => void>();
+function watch<T>(load: () => Promise<T>, emit: (v: T) => void, onErr?: (e: any) => void) {
+  let last = '';
+  let stopped = false;
+  const tick = async () => {
+    if (stopped) return;
+    try {
+      const v = await load();
+      const sig = JSON.stringify(v);
+      if (sig !== last) { last = sig; emit(v); }
+    } catch (e) { onErr?.(e); }
+  };
+  tick();
+  const timer = setInterval(() => { if (!document.hidden) tick(); }, POLL_MS);
+  refreshers.add(tick);
+  return () => { stopped = true; clearInterval(timer); refreshers.delete(tick); };
 }
-
-function watch(table: string, fetcher: () => Promise<void>) {
-  fetcher();
-  const ch = supabase
-    .channel(`rt-${table}-${Math.random().toString(36).slice(2)}`)
-    .on('postgres_changes', { event: '*', schema: 'public', table }, () => fetcher())
-    .subscribe();
-  return () => { supabase.removeChannel(ch); };
-}
+const refreshAll = () => refreshers.forEach((f) => f());
 
 export function makeDb() {
   const docRef = (table: string, id: string) => ({
     async set(data: any) {
-      const { error } = await supabase.from(table).upsert({ id, data, updated_at: new Date().toISOString() }, { onConflict: 'id' });
-      if (error) throw wrapErr(error);
+      await api(`${table}/${encodeURIComponent(id)}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+      refreshAll();
     },
     async delete() {
-      const { error } = await supabase.from(table).delete().eq('id', id);
-      if (error) throw wrapErr(error);
+      await api(`${table}/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      refreshAll();
     },
     onSnapshot(cb: (s: any) => void, errCb?: (e: any) => void) {
-      return watch(table, async () => {
-        const { data, error } = await supabase.from(table).select('id,data').eq('id', id).maybeSingle();
-        if (error) { errCb?.(error); return; }
-        cb({ exists: !!data, data: () => data?.data });
-      });
+      return watch(
+        () => api(`${table}/${encodeURIComponent(id)}`),
+        (row: any) => cb({ exists: !!row, data: () => row?.data }),
+        errCb,
+      );
     },
   });
   return {
@@ -55,11 +68,7 @@ export function makeDb() {
       return {
         doc: (id: string) => docRef(table, id),
         onSnapshot(cb: (s: any) => void, errCb?: (e: any) => void) {
-          return watch(table, async () => {
-            const { data, error } = await supabase.from(table).select('id,data');
-            if (error) { errCb?.(error); return; }
-            cb(snapshotOf(data || []));
-          });
+          return watch(() => api(table), (rows: any[]) => cb(snapshotOf(rows || [])), errCb);
         },
       };
     },
