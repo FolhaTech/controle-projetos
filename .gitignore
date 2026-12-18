@@ -7,3 +7,6 @@ next-env.d.ts
 # Credenciais da VPS (nunca commitar)
 .env.vps
 .env.*.local
+
+.vercel
+.env*

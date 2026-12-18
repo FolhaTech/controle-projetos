@@ -21,6 +21,7 @@ export default function Home() {
     const s = document.createElement('script');
     s.src = '/legacy.js?v=1';
     document.body.appendChild(s);
+    s.onload = () => { const c = document.createElement('script'); c.src = '/configuracoes.js?v=1'; document.body.appendChild(c); };
     document.getElementById('b-logout')?.addEventListener('click', () => fetch('/api/auth/logout', { method: 'POST' }).then(() => location.reload()));
   }, [session]);
 

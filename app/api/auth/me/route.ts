@@ -6,5 +6,5 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const u = await getUser();
-  return u ? NextResponse.json({ email: u.email }) : NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  return u ? NextResponse.json({ email: u.email, admin: u.admin }) : NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 }

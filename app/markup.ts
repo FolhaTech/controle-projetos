@@ -6,6 +6,7 @@ export const MARKUP = `
       <a href="#painel" data-v="painel">Painel</a>
       <a href="#projetos" data-v="projetos">Projetos</a>
       <a href="#parametros" data-v="parametros">Parâmetros</a>
+      <a href="#configuracoes" data-v="configuracoes">Configurações</a>
     </nav>
     <button id="b-logout" class="ghost">Sair</button>
   </div>
@@ -63,6 +64,35 @@ export const MARKUP = `
       </div>
     </fieldset>
     <div class="edbar"><button id="c-save" class="pri">Salvar parâmetros</button></div>
+  </section>
+
+  <section id="v-configuracoes" hidden class="cfg">
+    <h1>Configurações</h1>
+    <fieldset>
+      <legend>Minha senha</legend>
+      <p class="note" id="cf-quem"></p>
+      <div class="f">
+        <div><label for="cf-atual">Senha atual</label><input id="cf-atual" type="password" autocomplete="current-password"></div>
+        <div><label for="cf-nova">Nova senha</label><input id="cf-nova" type="password" autocomplete="new-password"><div class="hint">Mínimo de 8 caracteres.</div></div>
+        <div><label for="cf-nova2">Repita a nova senha</label><input id="cf-nova2" type="password" autocomplete="new-password"></div>
+      </div>
+      <div class="edbar"><button id="cf-trocar" class="pri">Alterar minha senha</button></div>
+    </fieldset>
+    <div id="cf-admin" hidden>
+      <fieldset>
+        <legend>Novo usuário</legend>
+        <div class="f">
+          <div><label for="nu-email">E-mail</label><input id="nu-email" type="email" autocomplete="off"></div>
+          <div><label for="nu-senha">Senha inicial</label><input id="nu-senha" type="text" autocomplete="off"><div class="hint">Mínimo de 8 caracteres. Repasse à pessoa; ela pode trocar depois.</div></div>
+          <div><label for="nu-admin">Perfil</label><select id="nu-admin"><option value="0">Usuário comum</option><option value="1">Administrador</option></select></div>
+        </div>
+        <div class="edbar"><button id="nu-gerar" class="ghost" type="button">Gerar senha</button><button id="nu-criar" class="pri">Criar usuário</button></div>
+      </fieldset>
+      <fieldset>
+        <legend>Usuários</legend>
+        <div class="tablebox scroll"><table class="stack" id="cf-lista"><thead><tr><th>E-mail</th><th>Perfil</th><th>Situação</th><th>Ações</th></tr></thead><tbody></tbody></table></div>
+      </fieldset>
+    </div>
   </section>
 
   <section id="v-editor" hidden>

@@ -56,11 +56,11 @@ let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on'
 
 /* ---------- roteamento ---------- */
 function go(v){state.view=v;render()}
-function fromHash(){const h=location.hash.slice(1);if(['painel','projetos','parametros'].includes(h)){state.view=h;state.editId=null;state.draft=null}else if(!state.draft)state.view='painel';render()}
+function fromHash(){const h=location.hash.slice(1);if(['painel','projetos','parametros','configuracoes'].includes(h)){state.view=h;state.editId=null;state.draft=null}else if(!state.draft)state.view='painel';render()}
 addEventListener('hashchange',fromHash);
 
 function render(){
-  for(const v of ['painel','projetos','parametros','editor'])$('v-'+v).hidden=state.view!==v;
+  for(const v of ['painel','projetos','parametros','configuracoes','editor'])$('v-'+v).hidden=state.view!==v;
   document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===state.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(state.view==='painel')renderPainel();
   if(state.view==='projetos')renderLista();
@@ -182,7 +182,7 @@ $('ef').addEventListener('change',()=>{state.draft=readForm();renderCalc()});
 $('ef').addEventListener('submit',e=>e.preventDefault());
 $('m-prev').addEventListener('click',()=>{state.mode='prev';renderCalc()});
 $('m-real').addEventListener('click',()=>{state.mode='real';renderCalc()});
-function closeEditor(){state.draft=null;state.editId=null;const v=location.hash.slice(1);state.view=['painel','projetos','parametros'].includes(v)?v:'projetos';if(state.view==='parametros')state.view='projetos';render()}
+function closeEditor(){state.draft=null;state.editId=null;const v=location.hash.slice(1);state.view=['painel','projetos','parametros','configuracoes'].includes(v)?v:'projetos';if(state.view==='parametros')state.view='projetos';render()}
 $('e-cancel').addEventListener('click',closeEditor);
 $('e-save').addEventListener('click',async()=>{
   const d=readForm();
@@ -201,7 +201,7 @@ function writeErr(e){if(e&&e.code==='invalid_argument'){canWrite=false;setSt('Vo
 
 /* ---------- início ---------- */
 function start(){
-  const h=location.hash.slice(1);if(['painel','projetos','parametros'].includes(h))state.view=h;
+  const h=location.hash.slice(1);if(['painel','projetos','parametros','configuracoes'].includes(h))state.view=h;
   render();connect();
 }
 
